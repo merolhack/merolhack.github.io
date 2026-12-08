@@ -52,14 +52,14 @@ Every autonomous agent working on this repository MUST execute the following 5-p
 ```mermaid
 flowchart LR
     Step1["1. LLM Wiki First<br/>(Read wiki/index.md)"] --> Step2["2. Codebase Memory<br/>(Graph: home-merolhack-fl...)"]
-    Step2 --> Step3["3. Model Delegation<br/>(ollama-local to save tokens)"]
+    Step2 --> Step3["3. Model Delegation<br/>(ai-router: groq / nim / ollama)"]
     Step3 --> Step4["4. Execution & Build<br/>(lint, build, verify)"]
     Step4 --> Step5["5. Modular Wiki Sync<br/>(update wiki/ at task end)"]
 ```
 
 1. **Step 1 — LLM Wiki First**: Before reading files or guessing architecture, consult [`wiki/index.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/index.md) and the targeted wiki pages.
 2. **Step 2 — Codebase Memory Graph**: ALWAYS prioritize `codebase-memory` MCP tools targeting project `home-merolhack-fl-merolhack.github.io` (`/home/merolhack/fl/merolhack.github.io`) for function, route, class, and caller discovery before using ripgrep or reading raw files.
-3. **Step 3 — Ollama-Local Delegation**: For mechanical, repetitive, and low-risk tasks (boilerplate, docstrings, formatting, basic regex), ALWAYS delegate to secondary models via `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) to conserve primary tokens.
+3. **Step 3 — Multi-Provider Delegation (`ai-router`)**: For mechanical, docs, wiki, diff, or isolated tasks, route via `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (`groq-cloud` `openai/gpt-oss-120b` / `gpt-oss-20b` without secrets, `nvidia-nim` `lightning` / `super_vl` for P0–P3 or vision, and `ollama-local` `qwen3:8b-agent` fail-closed `≤ 1.5 KB` for secrets/offline) to conserve primary tokens.
 4. **Step 4 — Implementation & Build Validation**: Execute code edits and validate locally with `npm run lint` and `npm run build` (`output: 'export'`).
 5. **Step 5 — Modular End-of-Task Update**: Conclude every task by updating the affected modular wiki pages, updating [`wiki/index.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/index.md), and appending an entry to [`wiki/log.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/log.md).
 

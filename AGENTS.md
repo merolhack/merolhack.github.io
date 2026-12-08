@@ -8,7 +8,7 @@ Before modifying the codebase, ingest this document to maintain architectural pu
 
 ## ⚡ MANDATORY OPERATIONAL RULES FOR ALL AGENTS [REQUIRED]
 
-All autonomous agents (including Google Antigravity) interacting with this repository **MUST** adhere to these 3 core mandates on every prompt and task:
+All autonomous agents (including Google Antigravity) interacting with this repository **MUST** adhere to these core mandates on every prompt and task:
 
 1. **FIRST USE LLM WIKI & UPDATE MODULARLY AT THE END [MANDATORY]**:
    - **Knowledge First**: Before inspecting or modifying code, always consult the **LLM Wiki** ([`wiki/index.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/index.md)) to understand the system architecture, domain data, and operational constraints without re-reading the entire codebase.
@@ -19,15 +19,25 @@ All autonomous agents (including Google Antigravity) interacting with this repos
    - **Tool Priority**: ALWAYS query `codebase-memory` MCP tools (`search_graph`, `query_graph`, `trace_path`, `get_code_snippet`, `detect_changes`) for code discovery, symbols, callers, and route references BEFORE falling back to broad text search or grep.
    - **Sync**: Verify index freshness with `index_status(project="home-merolhack-fl-merolhack.github.io")` and run `detect_changes` after modifications.
 
-3. **OLLAMA-LOCAL MODELS TO SAVE TOKENS [MANDATORY]**:
-   - Whenever a task is mechanical, repetitive, or low-risk (docstrings, boilerplate, repetitive markup, JSON formatting, simple regex, single-file translations), agents **MUST** delegate execution via the `consultar_modelo_local` tool (`ollama-local` server).
-   - **Model Cascade**: Priority 1 `gemma4:cloud` (when weekly quota < 90%), falling back automatically to local `qwen3:8b-8k`.
-   - Never waste primary agent tokens on routine formatting or boilerplate.
+3. **DELEGACIÓN MULTI-PROVEEDOR (`ai-router`) PARA AHORRO DE TOKENS [MANDATORY]**:
+   - Punto de entrada único: `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (o el servidor MCP directo correspondiente).
+   - **Sin secretos** (copy, docs, wiki, resúmenes, diffs, boilerplate): `groq-cloud` (`openai/gpt-oss-120b` / `gpt-oss-20b`), fallback `nvidia-nim` (`lightning`).
+   - **Arquitectura / priorización P0–P3 / contexto largo / visión**: `nvidia-nim` (`nvidia/nemotron-3.5-lightning-30b` / `nvidia/nemotron-3.5-super-vl-120b`).
+   - **Secretos (`.env`, tokens, llaves SSH, PII) u offline (`≤ 1.5 KB`)**: `ollama-local` (`qwen3:8b-agent`, `offline_only=True`, fail-closed, vía `/api/chat` con `think: false` y guard `> 1.5 KB`).
+   - Never waste primary agent tokens on routine formatting, boilerplate, or isolated summaries.
 
 4. **MANDATORY COMMIT, PUSH & GITHUB ACTIONS VALIDATION [MANDATORY]**:
    - **Local Validation First**: Antes de concluir cualquier actividad, el agente **DEBE** validar el proyecto localmente mediante `npm run lint` y `npm run build` (confirmando cero errores y que la exportación estática de Next.js genere las páginas sin fallos).
    - **Commit y Push al Repositorio Remoto**: Con la validación local aprobada, el agente **DEBE** realizar `git add`, crear un commit bajo el estándar Conventional Commits (`feat:`, `fix:`, `docs:`, etc.) y ejecutar `git push origin main`.
    - **Validación del Estado de GitHub Actions**: Posteriormente al push, el agente **DEBE** inspeccionar y validar el estado del pipeline de despliegue en GitHub Actions (`gh run list --limit 1` o `gh run watch`) para confirmar que el job concluya con estado `completed` y conclusión `success`. Si el pipeline falla, debe diagnosticarse y corregirse de inmediato.
+
+5. **CONTROL DE HISTORIAL Y FASES [MANDATORY]**:
+   - Ejecutar **1 sola fase por conversación** (no mezclar auditoría, CI/CD, UI, SEO y refactorizaciones en un mismo hilo largo).
+   - Al cambiar de fase, generar un handoff `≤ 2 KB` y usar `/compact` o abrir una conversación nueva.
+
+6. **REGLA POWERSHELL 5.1 → WSL (ANTI-QUOTING) [MANDATORY]**:
+   - Prohibido pasar comillas dobles anidadas o pipes `|` inline dentro de `wsl.exe -- bash -c`.
+   - Usar scripts `.py` o `.sh` dedicados invocados directamente con `timeout <N>s ... < /dev/null` (por ejemplo, `scripts/mcp_budget_ledger.py` y `scripts/clean_ntfs_zones.py`).
 
 ---
 
@@ -112,42 +122,23 @@ const MyHeavyComponent = dynamic(() => import('@/components/Heavy'), { ssr: fals
 
 ---
 
-## 7. Secondary Model Delegation Protocol (Ollama: Gemma4 Cloud / Qwen3 Local) [MUST / MANDATORY]
+## 7. Secondary Model Delegation & MCP Governance (`ai-router`) [MUST / MANDATORY]
 
-### 7.1 Operational Mandate & Model Hierarchy
-Whenever a task is mechanical, repetitive, or low-risk, agents **MUST** delegate execution to the secondary models via the MCP tool `consultar_modelo_local` (`ollama-local` server) rather than resolving it directly with the primary agent model. This minimizes consumption of primary tokens and latency for routine operations.
+### 7.1 Operational Mandate & Routing Policy
+Whenever a task is mechanical, repetitive, or isolable, agents **MUST** delegate execution via `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (or the corresponding direct MCP tool) rather than consuming primary agent tokens.
 
-The delegation strictly adheres to the following cascade:
-1. **FIRST — `gemma4:cloud`**: Primary choice whenever sufficient weekly usage quota is available (< 90%). Provides higher reasoning capability, 31B scale, and precision for structured tasks.
-2. **SUBSEQUENTLY — `qwen3:8b-8k`**: Mandatory local fallback when weekly cloud quota is exhausted (>= 90%) or if cloud connectivity fails. Runs 100% locally on-device.
+| Tipo de Tarea | Proveedor Primario | Modelo | Fallback Único |
+| :--- | :--- | :--- | :--- |
+| **Copy, docs, wiki, resúmenes, diffs, boilerplate (sin secretos)** | `groq-cloud` | `openai/gpt-oss-120b` (`gpt-oss-20b` formato simple) | `nvidia-nim` (`lightning`) |
+| **Arquitectura, priorización P0–P3, contexto largo** | `nvidia-nim` | `nvidia/nemotron-3.5-lightning-30b` | `groq-cloud` (`gpt-oss-120b`) |
+| **Visión / capturas / mockups** | `nvidia-nim` | `nvidia/nemotron-3.5-super-vl-120b` | Ninguno |
+| **Secretos (`.env`, tokens, llaves SSH, PII) u offline (`≤ 1.5 KB`)** | `ollama-local` | `qwen3:8b-agent` (`offline_only=True`) | **Ninguno (fail-closed)** |
 
-> **Execution Note:** The MCP tool `consultar_modelo_local` automatically manages this quota check and fallback natively. Direct API/CLI interactions with Ollama must honor the exact same order.
+- `ollama-local` ejecuta vía `/api/chat` con `think: false` y rechaza en `< 5 ms` prompts `> 1.5 KB` sin secretos cuando `offline_only=False` (`[ROUTE_TO_GROQ]`).
+- **No delegar** (resolver directamente con el Agente Principal): decisiones de arquitectura multi-archivo, refactorizaciones que tocan múltiples archivos, operaciones de Git/CI/CD y auditorías de seguridad de alto impacto.
 
-### 7.2 Technical Specifications of Delegated Models
-- **Cloud Model (Priority 1)**: `gemma4:cloud`
-  - **Developer**: Google DeepMind (Gemma 4 family).
-  - **Architecture**: 31B parameters via Ollama Cloud API endpoint.
-  - **Condition**: Dispatched when weekly usage quota is below the 90% threshold.
-- **Local Model (Fallback 2)**: `qwen3:8b-8k`
-  - **Developer**: Alibaba Cloud (Qwen Team).
-  - **Architecture**: Dense decoder-only Transformer (8.2B parameters).
-  - **Quantization**: `Q4_K_M` GGUF (~5.22 GB memory/VRAM footprint).
-  - **Context Window**: Native up to 40,960 tokens (optimized active window of 8,192 tokens for rapid inference).
-  - **Condition**: Active fallback whenever quota is unavailable or cloud calls fail.
-- **MCP Bridge**: `ollama-local` &rarr; `consultar_modelo_local` (`C:\Users\lenin\Documents\AIDevelopment\ollama\ollama_mcp_server.py` connecting to `http://localhost:11434/v1/chat/completions`).
-
-### 7.3 Mandatory Delegation Matrix
-
-| Tipo de Tarea | Acción | Herramienta Ejecutora |
-| :--- | :---: | :--- |
-| **Docstrings, comentarios y anotaciones de tipo** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Boilerplate repetitivo y formateo de estructuras** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Limpieza de Markdown, regex y parseo básico** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Traducciones y resúmenes mecánicos aislados** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Consultas puntuales sin contexto multi-archivo** | **MUST DELEGATE** | `ollama-local` &rarr; `consultar_modelo_local` (`gemma4:cloud` &rarr; `qwen3:8b-8k`) |
-| **Decisiones de arquitectura y diseño de sistemas** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
-| **Refactorizaciones que tocan múltiples archivos** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
-| **Operaciones de Git, CI/CD y despliegues** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
-| **Políticas de AdSense, seguridad y auditorías** | **DO NOT DELEGATE** | Agente Principal (Antigravity) |
+### 7.2 Operational Efficiency & Telemetry Scripts (`scripts/`)
+- **Budget & Telemetry Ledger**: `npm run ops:ledger` (`python3 scripts/mcp_budget_ledger.py --summary-md`) agrega métricas locales (`.metrics/ai_telemetry.jsonl`) y globales, reportando `Fallo %`, `P95`, alertas de cuota (`≤ 20%`), `ALERTA ESTABILIDAD` (`> 10%` fallos con `≥ 3` llamadas) y `ALERTA ROUTING` (`ollama-local` `> 25%` en tareas no-sensibles).
+- **NTFS Zone Cleanup**: `npm run ops:clean-ntfs` (`python3 scripts/clean_ntfs_zones.py --dry-run`) limpia archivos `*:Zone.Identifier` sin usar `find` inline en bash.
 
 

@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-08] chore | Alineación de gobernanza MCP, eficiencia de tokens y scripts operativos
+- **Operation**: Aligned project-level governance (`AGENTS.md` and `wiki/`) with active `ai-router` / `groq-cloud` / `nvidia-nim` / `ollama-local` (`qwen3:8b-agent`) routing, added context-control and PowerShell 5.1 → WSL anti-quoting rules, and introduced pure-Python operational scripts.
+- **Key Actions**:
+  - Replaced obsolete `gemma4:cloud` and `qwen3:8b-8k` references across `AGENTS.md`, `wiki/index.md`, `wiki/model-delegation.md`, `wiki/operational-playbooks.md`, and `wiki/schema.md`.
+  - Added `scripts/mcp_budget_ledger.py` (`npm run ops:ledger`) and `scripts/clean_ntfs_zones.py` (`npm run ops:clean-ntfs`).
+  - Ignored `.metrics/` in `.gitignore`.
+- **Files Touched**: `AGENTS.md`, `wiki/index.md`, `wiki/model-delegation.md`, `wiki/operational-playbooks.md`, `wiki/schema.md`, `wiki/log.md`, `scripts/mcp_budget_ledger.py`, `scripts/clean_ntfs_zones.py`, `package.json`, `.gitignore`.
+
 ## [2026-10-26] refactor | Elimination of Root LLM_WIKI.md & Centralization into wiki/
 - **Operation**: Removed legacy root `LLM_WIKI.md` file to strictly enforce that all LLM Wiki knowledge, master catalog, schema, and operational directives reside exclusively within the modular `wiki/` directory.
 - **Key Actions**:

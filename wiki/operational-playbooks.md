@@ -84,16 +84,17 @@ When developing or modifying UI components:
 
 ### Issue 3: Windows NTFS Zone Identifiers
 - **Symptom**: Files downloaded through Windows onto WSL filesystem create companion `:Zone.Identifier` stream files.
-- **Solution**: Remove the stream file before `git add`:
+- **Solution**: Run the dedicated Python cleaner (no inline `find` required):
   ```bash
-  rm -f 'public/filename:Zone.Identifier'
+  python3 scripts/clean_ntfs_zones.py --dry-run
+  npm run ops:clean-ntfs
   ```
 
 ---
 
 ## 4. Autonomous Agent Operational Protocol [MANDATORY]
 
-All autonomous agents working on this repository MUST strictly execute according to the following 4 rules:
+All autonomous agents working on this repository MUST strictly execute according to the following rules:
 
 1. **LLM Wiki Knowledge & End-of-Task Modular Sync**:
    - Always consult [`wiki/index.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/index.md) first to extract architectural patterns, constraints, and data mappings.
@@ -101,10 +102,15 @@ All autonomous agents working on this repository MUST strictly execute according
 2. **Codebase Memory Graph Navigation**:
    - Query `codebase-memory` MCP tools using project `home-merolhack-fl-merolhack.github.io` (`/home/merolhack/fl/merolhack.github.io`).
    - Prioritize `search_graph`, `trace_path`, `query_graph`, and `get_code_snippet` over raw text grepping.
-3. **Ollama Secondary Model Delegation to Save Tokens**:
-   - Delegate mechanical, repetitive, and low-risk tasks (boilerplate, comments, simple formatting) to `consultar_modelo_local` (`ollama-local`: `gemma4:cloud` priority, `qwen3:8b-8k` local fallback).
+3. **Multi-Provider Delegation (`ai-router`) to Save Tokens**:
+   - Route mechanical, docs, wiki, diff, or boilerplate tasks via `ai-router` → `delegar_ia(prompt, task_type, sensitive)` to `groq-cloud` (`openai/gpt-oss-120b` / `gpt-oss-20b`, fallback `nvidia-nim` `lightning`).
+   - Route P0–P3 architecture/long-context/vision to `nvidia-nim` (`lightning` / `super_vl`), and secrets/PII/offline (`≤ 1.5 KB`) to `ollama-local` (`qwen3:8b-agent`, `offline_only=True`, fail-closed).
    - Reserve primary agent tokens for multi-file architecture, design decisions, and Git/CI operations.
+   - Audit telemetry anytime with `npm run ops:ledger`.
 4. **Mandatory Commit, Push & GitHub Actions Pipeline Check**:
    - Before ending a task, rigorously validate locally using `npm run lint` and `npm run build` (confirming 0 errors and zero export breakage).
    - Stage all modified files, commit using Conventional Commits (`feat:`, `fix:`, `docs:`, etc.), and execute `git push origin main`.
    - Monitor the GitHub Actions deployment workflow via `gh run list --limit 1` or `gh run watch` to confirm the status is `completed` with conclusion `success`. Any failure must be investigated and resolved immediately.
+5. **Context History Control & PowerShell 5.1 → WSL Anti-Quoting**:
+   - Run 1 phase per conversation; on phase change, write a handoff `≤ 2 KB` and use `/compact` or open a new conversation.
+   - Never pass nested double quotes or inline pipes `|` inside `wsl.exe -- bash -c`; invoke dedicated `.py`/`.sh` scripts with `timeout <N>s ... < /dev/null`.

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "ops:ledger": "python3 scripts/mcp_budget_ledger.py --summary-md",
+    "ops:clean-ntfs": "python3 scripts/clean_ntfs_zones.py"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
