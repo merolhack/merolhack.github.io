@@ -85,7 +85,7 @@ All autonomous agents (including Google Antigravity) interacting with this repos
 | :--- | :--- | :--- |
 | [`telemetry-and-analytics.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/telemetry-and-analytics.md) | GA4 tracking stream, Google Search Console HTML verification, and JSON-LD. | GA4 `G-8STYZ8GZRJ`, Search Console Token, Schema.org Person |
 | [`operational-playbooks.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/operational-playbooks.md) | CI/CD GitHub Pages deployment, UI component creation, and gotchas. | `.github/workflows/deploy.yml`, Actions Overrides, Hydration |
-| [`model-delegation.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/model-delegation.md) | Multi-provider delegation & MCP governance (`ai-router`, `groq-cloud`, `nvidia-nim`, `ollama-local`). | `delegar_ia`, `qwen3:8b-agent`, Fail-Closed, Budget Ledger |
+| [`model-delegation.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/model-delegation.md) | Multi-provider delegation & MCP governance (`ai-router`, `groq-cloud`, `nvidia-nim`, `ollama-local`). | `delegar_ia`, `qwen3:8b-agent`, Fail-Closed, Budget Ledger, `mcp_profile.ps1` |
 | [`audit-history.md`](file:///Ubuntu-20.04/home/merolhack/fl/merolhack.github.io/wiki/audit-history.md) | Complete version changelog and architectural decision milestone records. | Releases v1.0.0 through v1.0.7 |
 
 ---

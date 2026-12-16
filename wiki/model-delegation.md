@@ -62,3 +62,12 @@ Run the project ledger script to inspect local (`.metrics/ai_telemetry.jsonl`) a
 ```bash
 npm run ops:ledger
 ```
+
+---
+
+## 5. Gestión Automática de Perfiles MCP (Windows / Antigravity IDE)
+
+- **Alcance:** Aplica **exclusivamente en Windows usando Antigravity IDE** (en otros IDEs o sistemas operativos el proceso cambia).
+- **Script global:** `C:\Users\lenin\.gemini\config\mcp_profile.ps1` con `-Profile auto -Workspace "<ruta_workspace>"`.
+- **Perfil de este repositorio:** `nextjs` (habilita `codebase-memory`, `ai-router`, `chrome-devtools`, `cloudflare`, `cloudflare-docs`).
+- **Regla de recarga:** Si reporta `OK`, continuar sin recargar; si reporta `CHANGED`, notificar en una línea qué servidores se activaron/desactivaron para ejecutar `Ctrl + Shift + P` → `Developer: Reload Window`. Al finalizar tareas web/media/research, regresar a `core` o `python`.

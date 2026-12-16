@@ -4,6 +4,10 @@
 
 ---
 
+## [2026-12-16] chore | Regla de gestión automática de perfiles MCP (mcp_profile.ps1)
+- **Operation**: Verified workspace MCP profile (`nextjs`, status `OK`) and added the Windows / Antigravity IDE MCP profile governance rule to `AGENTS.md` and the modular LLM Wiki.
+- **Files Touched**: `AGENTS.md`, `wiki/model-delegation.md`, `wiki/index.md`, `wiki/log.md`.
+
 ## [2026-12-08] chore | Alineación de gobernanza MCP, eficiencia de tokens y scripts operativos
 - **Operation**: Aligned project-level governance (`AGENTS.md` and `wiki/`) with active `ai-router` / `groq-cloud` / `nvidia-nim` / `ollama-local` (`qwen3:8b-agent`) routing, added context-control and PowerShell 5.1 → WSL anti-quoting rules, and introduced pure-Python operational scripts.
 - **Key Actions**:

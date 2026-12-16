@@ -141,4 +141,31 @@ Whenever a task is mechanical, repetitive, or isolable, agents **MUST** delegate
 - **Budget & Telemetry Ledger**: `npm run ops:ledger` (`python3 scripts/mcp_budget_ledger.py --summary-md`) agrega métricas locales (`.metrics/ai_telemetry.jsonl`) y globales, reportando `Fallo %`, `P95`, alertas de cuota (`≤ 20%`), `ALERTA ESTABILIDAD` (`> 10%` fallos con `≥ 3` llamadas) y `ALERTA ROUTING` (`ollama-local` `> 25%` en tareas no-sensibles).
 - **NTFS Zone Cleanup**: `npm run ops:clean-ntfs` (`python3 scripts/clean_ntfs_zones.py --dry-run`) limpia archivos `*:Zone.Identifier` sin usar `find` inline en bash.
 
+---
+
+## 8. Gestión Automática de Perfiles MCP (Windows / Antigravity IDE)
+
+- **Alcance:** Esta regla aplica **exclusivamente en Windows usando Antigravity IDE** (en otros IDEs o sistemas operativos el proceso de gestión de servidores MCP cambia).
+- **Script global:** `C:\Users\lenin\.gemini\config\mcp_profile.ps1` (perfil esperado para este repositorio Next.js: `nextjs`).
+
+| Perfil | Servidores MCP habilitados (`disabled: false`) | Uso recomendado |
+| :--- | :--- | :--- |
+| `core` / `python` | `codebase-memory`, `ai-router` | Trabajo diario en Python, CLI y código general |
+| `wordpress` | `codebase-memory`, `ai-router`, `wordpress`, `chrome-devtools` | Proyectos WordPress, temas, plugins y auditoría web |
+| `nextjs` | `codebase-memory`, `ai-router`, `chrome-devtools`, `cloudflare`, `cloudflare-docs` | Apps Next.js, Cloudflare Workers y verificación UI |
+| `media` | `codebase-memory`, `ai-router`, `ffmpeg-avtool`, `gemini-genmedia` | Procesamiento de audio/video e imagen |
+| `research` | `codebase-memory`, `ai-router`, `notebooklm-mcp` | Consultas e ingesta en NotebookLM |
+| `auto` | Detecta automáticamente según archivos del workspace | Arranque de sesión o cambio de proyecto |
+
+### Protocolo obligatorio
+1. Al iniciar sesión o cambiar de proyecto/stack en Windows con Antigravity IDE, ejecutar:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File "C:\Users\lenin\.gemini\config\mcp_profile.ps1" -Profile auto -Workspace "<ruta_workspace>"
+   ```
+   (o el perfil explícito solicitado por el usuario).
+2. Para activación o desactivación puntual, usar `-Add <nombre>` o `-Remove <nombre>`.
+3. Si reporta `OK`, continuar normalmente sin recargar; si reporta `CHANGED`, indicar en una línea qué servidores se activaron/desactivaron para ejecutar `Ctrl + Shift + P` → `Developer: Reload Window` en Antigravity IDE.
+4. Al cerrar tareas de web, media o research, regresar al perfil `core` o `python`.
+
+
 
