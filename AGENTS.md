@@ -23,7 +23,7 @@ All autonomous agents (including Google Antigravity) interacting with this repos
    - Punto de entrada único: `ai-router` → `delegar_ia(prompt, task_type, sensitive)` (o el servidor MCP directo correspondiente).
    - **Sin secretos** (copy, docs, wiki, resúmenes, diffs, boilerplate): `groq-cloud` (`openai/gpt-oss-120b` / `gpt-oss-20b`), fallback `nvidia-nim` (`lightning`).
    - **Arquitectura / priorización P0–P3 / contexto largo / visión**: `nvidia-nim` (`nvidia/nemotron-3.5-lightning-30b` / `nvidia/nemotron-3.5-super-vl-120b`).
-   - **Secretos (`.env`, tokens, llaves SSH, PII) u offline (`≤ 1.5 KB`)**: `ollama-local` (`qwen3:8b-agent`, `offline_only=True`, fail-closed, vía `/api/chat` con `think: false` y guard `> 1.5 KB`).
+   - **Secretos (`.env`, tokens, llaves SSH, PII) u offline (`≤ 1.5 KB`)**: `ai-router` → `delegar_ia(prompt, task_type="offline", sensitive=True)` (`ollama-local` / `qwen3:8b-agent`, fail-closed). El MCP directo `ollama-local` está `disabled: true` por defecto (`-Add ollama-local` bajo demanda). Endpoint de verificación: `http://127.0.0.1:11434`.
    - Never waste primary agent tokens on routine formatting, boilerplate, or isolated summaries.
 
 4. **MANDATORY COMMIT, PUSH & GITHUB ACTIONS VALIDATION [MANDATORY]**:
